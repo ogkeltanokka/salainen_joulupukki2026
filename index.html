@@ -228,34 +228,32 @@
       $('pin').focus();
     });
 
-    if (location.protocol === 'file:') {
-      $('organizer').hidden = false;
-      onSubmit($('organizer-form'), $('organizer-status'), clearDraw, async code => {
-        if (!/^[a-f0-9]{32}$/i.test(code)) return false;
-        const raw = await subtle.digest('SHA-256', encode.encode(code.toLowerCase()));
-        const key = await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
-        const clear = await decrypt(key, draw.organizer);
-        if (!clear || !$('organizer').open) return Boolean(clear);
-        for (const values of JSON.parse(clear)) {
-          const row = $('draw-rows').insertRow();
-          for (const value of values) row.insertCell().textContent = value;
-        }
-        $('organizer-table').hidden = false;
-        $('hide-draw').hidden = false;
-        $('hide-draw').focus();
-        return true;
-      });
-      $('organizer').addEventListener('toggle', () => {
-        if (!$('organizer').open) {
-          clearDraw();
-          $('organizer-form').reset();
-        }
-      });
-      $('hide-draw').addEventListener('click', () => {
+    $('organizer').hidden = false;
+    onSubmit($('organizer-form'), $('organizer-status'), clearDraw, async code => {
+      if (!/^[a-f0-9]{32}$/i.test(code)) return false;
+      const raw = await subtle.digest('SHA-256', encode.encode(code.toLowerCase()));
+      const key = await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+      const clear = await decrypt(key, draw.organizer);
+      if (!clear || !$('organizer').open) return Boolean(clear);
+      for (const values of JSON.parse(clear)) {
+        const row = $('draw-rows').insertRow();
+        for (const value of values) row.insertCell().textContent = value;
+      }
+      $('organizer-table').hidden = false;
+      $('hide-draw').hidden = false;
+      $('hide-draw').focus();
+      return true;
+    });
+    $('organizer').addEventListener('toggle', () => {
+      if (!$('organizer').open) {
         clearDraw();
-        $('organizer-code').focus();
-      });
-    }
+        $('organizer-form').reset();
+      }
+    });
+    $('hide-draw').addEventListener('click', () => {
+      clearDraw();
+      $('organizer-code').focus();
+    });
   </script>
 </body>
 </html>
