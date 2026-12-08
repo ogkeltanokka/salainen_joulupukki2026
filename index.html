@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="fi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#14372e">
+  <title>Salainen joulupukki</title>
+  <style>
+    :root {
+      --cranberry: #852b40;
+      font: 100%/1.55 system-ui, sans-serif;
+      color: #243b32;
+      background: #14372e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 2rem 1rem;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(to bottom, #35614d, #14372e 45%, var(--cranberry));
+    }
+    main {
+      width: min(100%, 32rem);
+      padding: clamp(1.25rem, 6vw, 3rem);
+      text-align: center;
+      border: 2px solid #e6c77e;
+      border-radius: 1.5rem;
+      background: #fffaf0;
+      box-shadow: 0 1rem 3rem #10241f80;
+    }
+    .eyebrow {
+      margin: 0;
+      color: #783043;
+      text-transform: uppercase;
+      letter-spacing: .18em;
+      font-size: .78rem;
+      font-weight: 750;
+    }
+    h1 {
+      margin: .5rem 0;
+      font: bold clamp(2rem, 8vw, 3rem)/1.08 Georgia, serif;
+    }
+    .ornament { margin: 0 0 .5rem; color: #93662a; font-size: 1.5rem; }
+    form { display: grid; gap: .55rem; margin: 1.25rem auto 0; }
+    label { font-weight: 700; }
+    input, button {
+      width: 100%;
+      min-height: 2.9rem;
+      border-radius: .6rem;
+      font: inherit;
+    }
+    input {
+      border: 1px solid #6e7f72;
+      padding: .45rem .75rem;
+      color: inherit;
+      text-align: center;
+      background: #fff;
+    }
+    #pin { font-size: 1.25rem; letter-spacing: .35em; }
+    button {
+      border: 0;
+      padding: .55rem .9rem;
+      color: #fff;
+      background: var(--cranberry);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    button:hover { background: #6d2033; }
+    button:disabled { opacity: .65; cursor: wait; }
+    :focus-visible { outline: 3px solid #396953; outline-offset: 3px; }
+    .status { margin: .7rem 0 0; }
+    .status:empty { margin: 0; }
+    .result {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: .65rem;
+      background: #e8f1e6;
+    }
+    .result h2 { margin: .2rem 0 .5rem; font: bold 2rem Georgia, serif; }
+    .result h2 span { display: block; }
+    .result h2 .result-copy { font: 400 1rem/1.55 system-ui, sans-serif; }
+    .result button { background: #254d3b; }
+    footer { margin-top: 1.5rem; color: #783043; font-family: Georgia, serif; }
+    details { margin-top: 1.25rem; border-top: 1px solid #d9d1be; padding-top: .85rem; }
+    summary { cursor: pointer; }
+    table { width: 100%; margin-top: 1rem; border-collapse: collapse; text-align: left; }
+    th, td { border-bottom: 1px solid #d9d1be; padding: .3rem .25rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <p class="ornament" aria-hidden="true">✦ ★ ✦</p>
+    <p class="eyebrow">Joulu 2026</p>
+    <h1>Salainen joulupukki</h1>
+    <p>Kuka saa joululahjasi? Syötä saamasi PIN-koodi ja kurkista. 🎅</p>
+    <form id="gift-form">
+      <label for="pin">PIN</label>
+      <input id="pin" type="password" inputmode="numeric" autocomplete="off"
+        pattern="[0-9]{4}" maxlength="4" placeholder="••••" required>
+      <button type="submit">Näytä lahjansaaja</button>
+    </form>
+    <p id="gift-status" class="status" role="status"></p>
+    <section id="gift-result" class="result" aria-labelledby="gift-heading" hidden>
+      <h2 id="gift-heading" tabindex="-1">
+        <span class="result-copy">Sinä</span>
+        <span id="giver"></span>
+        <span class="result-copy">ostat lahjan henkilölle</span>
+        <span id="recipient"></span>
+      </h2>
+      <button id="hide-gift" type="button">Piilota tulos</button>
+    </section>
+    <footer>Ihanaa joulunaikaa kaikille!</footer>
+    <details id="organizer" hidden>
+      <summary>Järjestäjän näkymä</summary>
+      <form id="organizer-form">
+        <label for="organizer-code">Järjestäjän koodi</label>
+        <input id="organizer-code" type="password" autocomplete="off" spellcheck="false" required>
+        <button type="submit">Näytä koko arvonta</button>
+      </form>
+      <p id="organizer-status" class="status" role="status"></p>
+      <table id="organizer-table" hidden>
+        <thead><tr><th scope="col">Antaja</th><th scope="col">Saaja</th><th scope="col">PIN</th></tr></thead>
+        <tbody id="draw-rows"></tbody>
+      </table>
+      <button id="hide-draw" type="button" hidden>Piilota arvonta</button>
+    </details>
+    <noscript>Arvonnan katsominen vaatii JavaScriptin.</noscript>
+  </main>
+  <script id="draw-data" type="application/json">
+{"salt":"WjPGymhrlQGhNDQHeNHuWA==","iterations":210000,"gifts":[["pqUEDYa/MpSMgXE4","utoJeLi+AbstXS7bnDsYcEl+3ciZsc0bVuTf7h1Ahm4k"],["LymHEmHvsHSzewaH","weAd75rCnxyvpWkBQK7mOJH6/KmESLGlmBZvm67G/aA="],["Xtfv9uYzPWmqafr1","oNijyl8exbhVlHRNrA8eepB6kAWlJtGW5QPCdteVczTLsg=="],["TLVVbHHj8K6CuK1d","dL9/C/HUtVh1llD0MqFjcAAmKUN3uNKwrT6V7zHXkWjn"],["yiCCmXbd7ZpdaZE8","nDveMLTQVIWk3ccMLw1PXOR0GWzGpQLRbdATwfN1u9c="],["xhZPDybtcO3o6B3g","PsSgxZjakDzkhVMrAEwARgm/7E+jTr5ZvVeK6dkU+k1D1LE="],["koO9zaeB8HC56F4I","2xdCFIFtRjoTlWrNE+lEMiwWvPZVsXdXbZrKuJWDn7Q="],["bZ/ZdE5Z8xT/O87P","OTNPnvy0khtm4tP5xMNmlyX8TX7qaX4V3DxFS5/WJu8jdw=="],["CwPMyx4sP2g1mLZ9","0C5DMW7+l8iOJvZ87lWaw39I4WX/HhX5pcm4oIef75U="],["BfkeqmToKLi9XQ4u","fSGTBX6MP2e+Hrc/dojiQfqZR1zh47YMq1aHTRlaaRF21C8="]],"organizer":["YTh/6KDObOorqdl0","ZQ2Fxsc72Mwj84nm5PibDxa7hP0mRkd7c6J6Y3u8ufKn5ajBDCuN4ZLKX1pxVLidw+iML4+TxdCnwnJs4C1nvK9jX1mwZ84c/HjRWKHe++9wBM36JH69YSGBvsjP6IshraLPqDWubGmtYf/EQBPEO4o2j7SUmpCnnlk337FWWDFTw0oH7cco5/rfs+jod1bK2Ce98okwtIt8PcHG+dO1u+XoRh3LBxPz4h64IZPr1L5VE1ZyJlF0oXY9ft3hK3Mk5VMp1ElSub5dXLAfsEXGqU3czAveKnqojTOKGkSZ2HgsJMaA94rHzYaAMfHyqSYJ3Vqv9HhH/IZ1WoJgt4s4UVQi/Cee/GTVkL0bXYo="]}
+  </script>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const draw = JSON.parse($('draw-data').textContent);
+    const encode = new TextEncoder();
+    const decode = new TextDecoder();
+    const from64 = value => Uint8Array.from(atob(value), char => char.charCodeAt(0));
+    const subtle = window.crypto?.subtle;
+
+    async function pinKey(pin) {
+      const source = await subtle.importKey('raw', encode.encode(pin), 'PBKDF2', false, ['deriveKey']);
+      return subtle.deriveKey(
+        {name: 'PBKDF2', salt: from64(draw.salt), iterations: draw.iterations, hash: 'SHA-256'},
+        source, {name: 'AES-GCM', length: 256}, false, ['decrypt']
+      );
+    }
+
+    async function decrypt(key, [iv, data]) {
+      try {
+        const clear = await subtle.decrypt({name: 'AES-GCM', iv: from64(iv)}, key, from64(data));
+        return decode.decode(clear);
+      } catch (error) {
+        if (error.name !== 'OperationError') throw error;
+        return null;
+      }
+    }
+
+    function clearGift() {
+      $('gift-result').hidden = true;
+      $('giver').textContent = '';
+      $('recipient').textContent = '';
+      $('gift-status').textContent = '';
+    }
+
+    function clearDraw() {
+      $('organizer-table').hidden = true;
+      $('hide-draw').hidden = true;
+      $('draw-rows').replaceChildren();
+      $('organizer-status').textContent = '';
+    }
+
+    function onSubmit(form, status, clear, reveal) {
+      const button = form.querySelector('button');
+      const input = form.querySelector('input');
+      const resetValidation = () => input.setCustomValidity('');
+      input.addEventListener('input', resetValidation);
+      form.addEventListener('reset', resetValidation);
+      input.addEventListener('invalid', () => {
+        if (input.validity.valueMissing) {
+          input.setCustomValidity(input.id === 'pin' ? 'Syötä PIN-koodi.' : 'Syötä järjestäjän koodi.');
+        } else if (input.validity.patternMismatch) {
+          input.setCustomValidity('PIN-koodissa on oltava neljä numeroa.');
+        }
+      });
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        if (button.disabled) return;
+        clear();
+        const code = input.value.trim();
+        form.reset();
+        if (!subtle) {
+          status.textContent = 'Avaa tiedosto selaimessa tai käytä sivun HTTPS-osoitetta.';
+          return;
+        }
+        button.disabled = true;
+        status.textContent = 'Tarkistetaan koodia…';
+        try {
+          const found = await reveal(code);
+          status.textContent = found ? '' : 'Koodia ei tunnistettu. Tarkista koodi ja yritä uudelleen.';
+          if (!found) input.focus();
+        } catch (error) {
+          console.error(error);
+          status.textContent = 'Tulosta ei voitu näyttää. Päivitä sivu ja yritä uudelleen.';
+        } finally {
+          button.disabled = false;
+        }
+      });
+    }
+
+    onSubmit($('gift-form'), $('gift-status'), clearGift, async pin => {
+      const key = await pinKey(pin);
+      const results = await Promise.all(draw.gifts.map(record => decrypt(key, record)));
+      const assignment = results.find(result => result !== null);
+      if (assignment === undefined) return false;
+      const [giver, recipient] = JSON.parse(assignment);
+      $('giver').textContent = giver;
+      $('recipient').textContent = recipient;
+      $('gift-result').hidden = false;
+      $('gift-heading').focus();
+      return true;
+    });
+    $('hide-gift').addEventListener('click', () => {
+      clearGift();
+      $('pin').focus();
+    });
+
+    if (location.protocol === 'file:') {
+      $('organizer').hidden = false;
+      onSubmit($('organizer-form'), $('organizer-status'), clearDraw, async code => {
+        if (!/^[a-f0-9]{32}$/i.test(code)) return false;
+        const raw = await subtle.digest('SHA-256', encode.encode(code.toLowerCase()));
+        const key = await subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+        const clear = await decrypt(key, draw.organizer);
+        if (!clear || !$('organizer').open) return Boolean(clear);
+        for (const values of JSON.parse(clear)) {
+          const row = $('draw-rows').insertRow();
+          for (const value of values) row.insertCell().textContent = value;
+        }
+        $('organizer-table').hidden = false;
+        $('hide-draw').hidden = false;
+        $('hide-draw').focus();
+        return true;
+      });
+      $('organizer').addEventListener('toggle', () => {
+        if (!$('organizer').open) {
+          clearDraw();
+          $('organizer-form').reset();
+        }
+      });
+      $('hide-draw').addEventListener('click', () => {
+        clearDraw();
+        $('organizer-code').focus();
+      });
+    }
+  </script>
+</body>
+</html>
